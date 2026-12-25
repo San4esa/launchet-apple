@@ -1,20 +1,25 @@
-name: Build IPK
-on: [push, workflow_dispatch]
-jobs:
-build:
-runs-on: ubuntu-latest
-steps:
-- uses: actions/checkout@v4
-- uses: actions/setup-node@v4
-with:
-node-version: 20
-- name: Build
-run: |
-for z in *.zip; do [ -f "$z" ] && unzip -oq "$z"; done
-INFO=$(find . -name appinfo.json | head -n 1)
-if [ -z "$INFO" ]; then echo "Нет appinfo.json"; ls -R; exit 1; fi
-npx -y -p @webos-tools/cli ares-package --no-minify "$(dirname "$INFO")" -o build
-- uses: actions/upload-artifact@v4
-with:
-name: launcher-ipk
-path: build/*.ipk
+{
+
+"name": "Build IPK",
+
+"on": ["push", "workflow_dispatch"],
+
+"jobs": {"build": {
+
+"runs-on": "ubuntu-latest",
+
+"steps": [
+
+{"uses": "actions/checkout@v4"},
+
+{"uses": "actions/setup-node@v4", "with": {"node-version": 20}},
+
+{"run": "for z in *.zip; do unzip -oq $z; done; D=$(find . -name appinfo.json | head -n 1); [ $D ] || { ls -R; exit 1; }; npx -y -p @webos-tools/cli ares-package --no-minify $(dirname $D) -o build"},
+
+{"uses": "actions/upload-artifact@v4", "with": {"name": "launcher-ipk", "path": "build/*.ipk"}}
+
+]
+
+}}
+
+}
